@@ -35,6 +35,7 @@ export const visualStudioWindows: Record<string, string[]> = {
   "code.moveLineUp": [],
   "debug.moveWatchUp": [],
   "debug.moveWatchDown": [],
+  "debug.markObject": [],
   "code.moveStatementDown": ["Ctrl+Alt+Shift+Down"],
   "code.moveStatementUp": ["Ctrl+Alt+Shift+Up"],
   "code.optimizeImports": ["Ctrl+R G", "Ctrl+R Ctrl+G", "Ctrl+Alt+O"],
