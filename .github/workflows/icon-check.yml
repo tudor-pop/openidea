@@ -1,0 +1,39 @@
+name: Icon check (temporary)
+on:
+  push:
+    branches: [tmp/icon-check]
+permissions:
+  contents: read
+jobs:
+  icon:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compile with actool
+        run: |
+          xcodebuild -version
+          actool --version
+          mkdir -p out work
+          cp -R src-tauri/icons/icon.icon work/Icon.icon
+          actool work/Icon.icon --compile out --output-format human-readable-text --notices --warnings \
+            --output-partial-info-plist out/info.plist --app-icon Icon --include-all-app-icons \
+            --accent-color AccentColor --enable-on-demand-resources NO --development-region en \
+            --target-device mac --minimum-deployment-target 26.0 --platform macosx
+          ls -la out
+          xcrun assetutil --info out/Assets.car | head -80
+      - name: Render previews
+        run: |
+          ICTOOL="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool"
+          ls "$(dirname "$ICTOOL")" || true
+          "$ICTOOL" --help || true
+          mkdir -p previews
+          for r in Default Dark TintedLight TintedDark ClearLight ClearDark; do
+            "$ICTOOL" work/Icon.icon --export-image --output-file "previews/$r.png" --platform macOS --rendition "$r" --width 512 --height 512 --scale 1 || true
+          done
+          ls -la previews
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: icon-check
+          path: |
+            out
+            previews
